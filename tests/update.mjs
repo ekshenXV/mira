@@ -19,6 +19,8 @@ assert.match(latest ?? '', /^\d+\.\d+\.\d+$/)
 const file = version => ['Mira', 'MeshTalk'].map(prefix => prefix + '-' + version + '-win-x64-portable.exe')
   .find(name => existsSync(resolve('dist', name))) ?? 'Mira-' + version + '-win-x64-portable.exe'
 const publicFeed = process.argv.includes('--public')
+// --feed=<url> points the old version at another public feed, such as the GitHub releases.
+const feedUrl = process.argv.find((a) => a.startsWith('--feed='))?.slice(7) ?? ''
 const runs = []
 const work = await mkdtemp(join(tmpdir(), 'MeshTalk-update-QA-'))
 const profilePath = join(work, 'portable app')
@@ -73,7 +75,7 @@ try {
     console.log('Invalid signature hides the update and modified EXE is rejected without replacing the original')
     mode = 'valid'
   }
-  const page = publicFeed ? await nativeClient(runs, '', { exe, env: { MESHTALK_UPDATE_FEED: '' } }) : runs[0].page
+  const page = publicFeed ? await nativeClient(runs, '', { exe, env: { MESHTALK_UPDATE_FEED: feedUrl } }) : runs[0].page
   await page.locator('#updateVersion').filter({ hasText: latest }).waitFor()
   await mkdir('tests/results', { recursive: true })
   await page.screenshot({ path: 'tests/results/update-available.png' })
