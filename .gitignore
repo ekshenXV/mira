@@ -1,0 +1,13 @@
+node_modules/
+.tools/
+build/
+dist/
+release-archive/
+desktop/bin/
+desktop/obj/
+tests/results/
+*.user
+desktop/TurnKey.txt
+__pycache__/
+*.pyc
+sound/preview/

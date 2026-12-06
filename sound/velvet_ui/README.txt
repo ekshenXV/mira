@@ -1,0 +1,4 @@
+Velvet UI — original synthesized audio effects
+19 effects, mono, 48 kHz. WAV PCM 16-bit and Ogg Opus 48 kbps.
+Original procedural synthesis, no third-party samples. Room Join uses the same synthesis as the approved preview. Other sounds use the same timbre with different pitches, rhythm and peak levels. Use a master UI sound volume (initial suggestion 65%). Incoming/outgoing ring clips are intended to be repeated by the application until the call state changes; do not loop other effects. PTT sounds should be optional. All sounds are intended for local playback, not transmission to the voice channel.
+You may use and modify these generated outputs in commercial or non-commercial apps, subject to applicable OpenAI terms. No third-party sample attribution is required. Audio has been generated and file formats checked, but not auditioned by the assistant.

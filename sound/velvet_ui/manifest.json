@@ -1,0 +1,97 @@
+{
+  "room_join": {
+    "duration": 0.42,
+    "wav": "wav/room_join.wav",
+    "ogg": "ogg/room_join.ogg"
+  },
+  "room_leave": {
+    "duration": 0.42,
+    "wav": "wav/room_leave.wav",
+    "ogg": "ogg/room_leave.ogg"
+  },
+  "user_join": {
+    "duration": 0.32,
+    "wav": "wav/user_join.wav",
+    "ogg": "ogg/user_join.ogg"
+  },
+  "user_leave": {
+    "duration": 0.32,
+    "wav": "wav/user_leave.wav",
+    "ogg": "ogg/user_leave.ogg"
+  },
+  "mic_mute": {
+    "duration": 0.22,
+    "wav": "wav/mic_mute.wav",
+    "ogg": "ogg/mic_mute.ogg"
+  },
+  "mic_unmute": {
+    "duration": 0.22,
+    "wav": "wav/mic_unmute.wav",
+    "ogg": "ogg/mic_unmute.ogg"
+  },
+  "deafen": {
+    "duration": 0.32,
+    "wav": "wav/deafen.wav",
+    "ogg": "ogg/deafen.ogg"
+  },
+  "undeafen": {
+    "duration": 0.32,
+    "wav": "wav/undeafen.wav",
+    "ogg": "ogg/undeafen.ogg"
+  },
+  "message": {
+    "duration": 0.36,
+    "wav": "wav/message.wav",
+    "ogg": "ogg/message.ogg"
+  },
+  "mention": {
+    "duration": 0.48,
+    "wav": "wav/mention.wav",
+    "ogg": "ogg/mention.ogg"
+  },
+  "call_incoming": {
+    "duration": 1.65,
+    "wav": "wav/call_incoming.wav",
+    "ogg": "ogg/call_incoming.ogg"
+  },
+  "call_outgoing": {
+    "duration": 1.2,
+    "wav": "wav/call_outgoing.wav",
+    "ogg": "ogg/call_outgoing.ogg"
+  },
+  "call_connected": {
+    "duration": 0.46,
+    "wav": "wav/call_connected.wav",
+    "ogg": "ogg/call_connected.ogg"
+  },
+  "call_ended": {
+    "duration": 0.46,
+    "wav": "wav/call_ended.wav",
+    "ogg": "ogg/call_ended.ogg"
+  },
+  "connection_lost": {
+    "duration": 0.48,
+    "wav": "wav/connection_lost.wav",
+    "ogg": "ogg/connection_lost.ogg"
+  },
+  "connection_restored": {
+    "duration": 0.48,
+    "wav": "wav/connection_restored.wav",
+    "ogg": "ogg/connection_restored.ogg"
+  },
+  "error": {
+    "duration": 0.34,
+    "wav": "wav/error.wav",
+    "ogg": "ogg/error.ogg"
+  },
+  "ptt_on": {
+    "duration": 0.15,
+    "wav": "wav/ptt_on.wav",
+    "ogg": "ogg/ptt_on.ogg"
+  },
+  "ptt_off": {
+    "duration": 0.15,
+    "wav": "wav/ptt_off.wav",
+    "ogg": "ogg/ptt_off.ogg"
+  }
+}

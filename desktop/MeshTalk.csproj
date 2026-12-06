@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><ApplicationIcon>assets/MeshTalk.ico</ApplicationIcon><Product>Mira</Product><AssemblyTitle>Mira</AssemblyTitle><Description>Mira</Description><TargetFramework>net48</TargetFramework><UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget><Prefer32Bit>false</Prefer32Bit><LangVersion>latest</LangVersion>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../package.json')), '&quot;version&quot;: &quot;([0-9.]+)&quot;').Groups[1].Value)</Version><Deterministic>true</Deterministic><DebugType>none</DebugType><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion><PathMap>$(MSBuildProjectDirectory)=/src/desktop</PathMap>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Compact)' == 'true'">
+    <DefineConstants>$(DefineConstants);COMPACT</DefineConstants>
+    <OutputPath>bin/Compact/</OutputPath>
+    <IntermediateOutputPath>obj/Compact/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Compact)' == 'true'">
+    <EmbeddedResource Include="../build/compact-client.zip" LogicalName="MeshTalk.Client.zip"/>
+    <EmbeddedResource Include="UpdateFeed.txt" LogicalName="MeshTalk.UpdateFeed"/>
+    <EmbeddedResource Include="UpdateKey.xml" LogicalName="MeshTalk.UpdateKey"/>
+    <Reference Include="System.IO.Compression"/><Reference Include="System.Net.Http"/>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26"/>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all"/>
+    <Reference Include="System.Security"/><Reference Include="System.Web.Extensions"/>
+  </ItemGroup>
+</Project>

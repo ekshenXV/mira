@@ -1,0 +1,469 @@
+{
+  "date": "2026-11-29",
+  "os": "Windows 11 Pro x64 26200",
+  "cpu": "AMD Ryzen 7 7800X3D",
+  "results": {
+    "audio": {
+      "checks": [
+        "microphone meter responds to audio",
+        "push to talk, release and DTX",
+        "voice activation resumes without rejoining"
+      ],
+      "silentPacketsIn2_4s": 12,
+      "pass": true
+    },
+    "bad-turn-2": {
+      "mode": "bad-turn",
+      "n": 2,
+      "seconds": 4,
+      "checks": [
+        "invalid TURN credentials fail closed",
+        "no unhandled browser errors"
+      ],
+      "pass": true
+    },
+    "bench-10": {
+      "n": 10,
+      "capacityEnforced": true,
+      "sampleSeconds": 15.561280599999991,
+      "decodedReceivers": 90,
+      "workingSetTotalMiB": 2938.421875,
+      "cpuOneCorePercentTotal": 180.1114556086085,
+      "meanClientTxKbps": 363.56596513014506,
+      "rttMs": [
+        0,
+        1,
+        3,
+        1,
+        3,
+        0,
+        0,
+        1,
+        1
+      ],
+      "jitterMs": [
+        1,
+        1,
+        1,
+        1,
+        11,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pass": true
+    },
+    "bench-2": {
+      "n": 2,
+      "sampleSeconds": 15.313843199999999,
+      "decodedReceivers": 2,
+      "workingSetTotalMiB": 772.7578125,
+      "cpuOneCorePercentTotal": 11.17490219568136,
+      "meanClientTxKbps": 40.363479756668795,
+      "rttMs": [
+        0
+      ],
+      "jitterMs": [
+        0
+      ],
+      "pass": true
+    },
+    "bench-5": {
+      "n": 5,
+      "sampleSeconds": 15.598422099999997,
+      "decodedReceivers": 20,
+      "workingSetTotalMiB": 1491.41015625,
+      "cpuOneCorePercentTotal": 57.96267687870815,
+      "meanClientTxKbps": 161.62250154776876,
+      "rttMs": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "jitterMs": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pass": true
+    },
+    "crash-3": {
+      "mode": "crash",
+      "n": 3,
+      "seconds": 4,
+      "checks": [
+        "all 6 receivers decoded authenticated Opus via Direct",
+        "media survives founder crash and rendezvous loss",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 5002,
+      "observedSeconds": 4.007,
+      "aggregateOpusKbps": 80.7886199151485,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Direct",
+          "protocol": "udp",
+          "rx": 276,
+          "lost": 0,
+          "energy": 0.3034103799790628,
+          "codec": "audio/opus",
+          "bytes": 27365,
+          "rtt": 0,
+          "jitter": 0.002,
+          "dtls": "connected"
+        },
+        {
+          "state": "connected",
+          "route": "Direct",
+          "protocol": "udp",
+          "rx": 219,
+          "lost": 0,
+          "energy": 0.2390584428096655,
+          "codec": "audio/opus",
+          "bytes": 21933,
+          "rtt": 0,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "group-3": {
+      "mode": "group",
+      "n": 3,
+      "seconds": 4,
+      "checks": [
+        "all 6 receivers decoded authenticated Opus via Direct",
+        "microphone mute gates decoded audio",
+        "ICE credentials changed and decoded media resumed",
+        "revoked invitation denied",
+        "owner handoff and admission under new owner",
+        "signed removal closes participant sessions",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 5636,
+      "observedSeconds": 4.006,
+      "aggregateOpusKbps": 81.17423864203694,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Direct",
+          "protocol": "udp",
+          "rx": 270,
+          "lost": 0,
+          "energy": 0.28934729197507675,
+          "codec": "audio/opus",
+          "bytes": 26921,
+          "rtt": 0.001,
+          "jitter": 0.002,
+          "dtls": "connected"
+        },
+        {
+          "state": "connected",
+          "route": "Direct",
+          "protocol": "udp",
+          "rx": 221,
+          "lost": 0,
+          "energy": 0.24289162247672597,
+          "codec": "audio/opus",
+          "bytes": 22124,
+          "rtt": 0,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "impaired": {
+      "lossPhase": {
+        "rttMs": 177,
+        "jitterMs": 7,
+        "received": 818,
+        "lost": 58,
+        "proxyDrops": 126
+      },
+      "bitrateCaps": [
+        24000,
+        32000
+      ],
+      "recoveredWithoutUserAction": true,
+      "recoveredWithNewNatAddress": true,
+      "pass": true
+    },
+    "ipv6": {
+      "mode": "ipv6",
+      "initial": [
+        {
+          "route": "Relay",
+          "protocol": "tcp"
+        },
+        {
+          "route": "Relay",
+          "protocol": "tcp"
+        }
+      ],
+      "selected": [
+        "::1",
+        "::1"
+      ],
+      "pass": true
+    },
+    "latency-10": {
+      "n": 10,
+      "samples": [
+        81,
+        82,
+        82,
+        83,
+        83,
+        86,
+        88,
+        88
+      ],
+      "medianMs": 83,
+      "maxMs": 88,
+      "pass": true
+    },
+    "latency-2": {
+      "n": 2,
+      "samples": [
+        91,
+        92,
+        94,
+        96,
+        96,
+        97,
+        98,
+        113
+      ],
+      "medianMs": 96,
+      "maxMs": 113,
+      "pass": true
+    },
+    "latency-5": {
+      "n": 5,
+      "samples": [
+        71,
+        75,
+        77,
+        77,
+        77,
+        79,
+        80,
+        83
+      ],
+      "medianMs": 77,
+      "maxMs": 83,
+      "pass": true
+    },
+    "monitored-soak-10": {
+      "minutes": 10,
+      "intervals": 120,
+      "minPacketsPerInterval": 249,
+      "maxRttMs": 1,
+      "firstPageHeapStartMiB": 7.081268310546875,
+      "firstPageHeapEndMiB": 3.7980194091796875,
+      "actualSeconds": 601.34,
+      "pass": true
+    },
+    "monitored-soak-2": {
+      "minutes": 2,
+      "intervals": 24,
+      "minPacketsPerInterval": 250,
+      "maxRttMs": 1,
+      "firstPageHeapStartMiB": 7.634033203125,
+      "firstPageHeapEndMiB": 3.7865142822265625,
+      "actualSeconds": 120.264,
+      "pass": true
+    },
+    "native-benchmark": {
+      "pass": true,
+      "rows": [
+        {
+          "participants": 2,
+          "cpu": 0.6,
+          "mib": 509
+        },
+        {
+          "participants": 5,
+          "cpu": 0.5,
+          "mib": 532
+        },
+        {
+          "participants": 10,
+          "cpu": 1.8,
+          "mib": 595
+        }
+      ]
+    },
+    "native": {
+      "checks": [
+        "explicit start and stop of native TURN child",
+        "two release EXEs exchanged Opus over LAN with zero bootstrap or STUN servers",
+        "native mute and deafen controls",
+        "native window close handed ownership to remaining peer"
+      ],
+      "received": [
+        "60",
+        "35"
+      ],
+      "diagnostics": "Голосовая комната\n\nПодключено узлов сигнализации: 0 · LAN: включено\n\nПолитика ICE: прямой маршрут и доступные TURN\n\nПроцессы приложения: 512 МиБ · CPU —\n\nСобытия текущего сеанса",
+      "pass": true
+    },
+    "public": {
+      "nodes": [
+        "wss://relay.damus.io",
+        "wss://nos.lol",
+        "wss://relay.primal.net"
+      ],
+      "syntheticEndpointsOnOnePC": true,
+      "summary": "Проверка связи\n\nПодключено узлов сигнализации: 2 · LAN: выключено\n\nПолитика ICE: прямой маршрут и доступные TURN\n\nНекоторые узлы обнаружения недоступны\n\nСобытия текущего сеанса",
+      "pass": true
+    },
+    "relay-2": {
+      "mode": "relay",
+      "n": 2,
+      "seconds": 4,
+      "checks": [
+        "all 2 receivers decoded authenticated Opus via Relay",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 4301,
+      "observedSeconds": 4.007,
+      "aggregateOpusKbps": 40.5290741202895,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Relay",
+          "protocol": "udp",
+          "rx": 219,
+          "lost": 0,
+          "energy": 0.23850101301808707,
+          "codec": "audio/opus",
+          "bytes": 21936,
+          "rtt": 0.001,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "relay-tcp-2": {
+      "mode": "relay-tcp",
+      "n": 2,
+      "seconds": 4,
+      "checks": [
+        "all 2 receivers decoded authenticated Opus via Relay",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 4410,
+      "observedSeconds": 4.006,
+      "aggregateOpusKbps": 40.433349975037444,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Relay",
+          "protocol": "tcp",
+          "rx": 219,
+          "lost": 0,
+          "energy": 0.23942009644212273,
+          "codec": "audio/opus",
+          "bytes": 21986,
+          "rtt": 0.001,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "shared-turn-2": {
+      "mode": "shared-turn",
+      "n": 2,
+      "seconds": 4,
+      "checks": [
+        "all 2 receivers decoded authenticated Opus via Relay",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 3772,
+      "observedSeconds": 4.014,
+      "aggregateOpusKbps": 40.65969108121574,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Relay",
+          "protocol": "udp",
+          "rx": 219,
+          "lost": 0,
+          "energy": 0.23466432036481327,
+          "codec": "audio/opus",
+          "bytes": 21931,
+          "rtt": 0.001,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "soak-2": {
+      "mode": "soak",
+      "n": 2,
+      "seconds": 1200,
+      "checks": [
+        "all 2 receivers decoded authenticated Opus via Direct",
+        "no unhandled browser errors"
+      ],
+      "setupMs": 4532,
+      "observedSeconds": 1200.008,
+      "aggregateOpusKbps": 40.39971733521776,
+      "links": [
+        {
+          "state": "connected",
+          "route": "Direct",
+          "protocol": "udp",
+          "rx": 60690,
+          "lost": 0,
+          "energy": 66.94391268278605,
+          "codec": "audio/opus",
+          "bytes": 6061631,
+          "rtt": 0,
+          "jitter": 0,
+          "dtls": "connected"
+        }
+      ],
+      "pass": true
+    },
+    "tcp-fallback": {
+      "mode": "tcp-fallback",
+      "initial": [
+        {
+          "route": "Relay",
+          "protocol": "tcp"
+        },
+        {
+          "route": "Relay",
+          "protocol": "tcp"
+        }
+      ],
+      "pass": true
+    },
+    "upgrade": {
+      "mode": "upgrade",
+      "initial": [
+        {
+          "route": "Relay",
+          "protocol": "udp"
+        },
+        {
+          "route": "Relay",
+          "protocol": "udp"
+        }
+      ],
+      "upgradeSeconds": 120.194,
+      "pass": true
+    }
+  }
+}
