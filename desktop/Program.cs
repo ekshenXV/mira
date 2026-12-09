@@ -67,6 +67,7 @@ namespace MeshTalk
         readonly Vault vault;
         Discovery lan;
         int lanUsers;
+        readonly PortMapper ports = new PortMapper();
         // Mouse 4/5, Ctrl, Alt, Caps Lock, `, V, F8 and F9 - the choices offered in the settings.
         static readonly int[] PttKeys = { 5, 6, 162, 163, 164, 165, 20, 192, 86, 119, 120 };
         readonly System.Windows.Forms.Timer pttTimer = new System.Windows.Forms.Timer { Interval = 20 };
@@ -108,7 +109,7 @@ namespace MeshTalk
             CreateTray();
             if (Reveal != null)
                 ThreadPool.RegisterWaitForSingleObject(Reveal, (_, __) => { try { BeginInvoke((Action)ShowFromTray); } catch (InvalidOperationException) { } }, null, -1, false);
-            FormClosed += (_, __) => { if (tray != null) { tray.Visible = false; tray.Dispose(); } pttTimer.Dispose(); NetworkChange.NetworkAddressChanged -= NetworkChanged; lan?.Dispose(); };
+            FormClosed += (_, __) => { if (tray != null) { tray.Visible = false; tray.Dispose(); } pttTimer.Dispose(); NetworkChange.NetworkAddressChanged -= NetworkChanged; lan?.Dispose(); ports.Dispose(); };
         }
         async void ClosingRoom(object sender, FormClosingEventArgs e)
         {
@@ -329,6 +330,7 @@ namespace MeshTalk
                 BeginInvoke((Action)(() =>
                 {
                     if (lan != null) { lan.Dispose(); lan = null; try { StartLan(); } catch { } }
+                    ports.Forget();
                     Post(new { kind = "network" });
                 }));
             }
@@ -465,6 +467,12 @@ namespace MeshTalk
                     case "lanStart": StartLan(); lanUsers++; break;
                     case "lanStop": if (lanUsers > 0 && --lanUsers == 0) { lan?.Dispose(); lan = null; } break;
                     case "lanSend": if (lan != null) await lan.Send(v as string); break;
+                    // The home router opens a port for one call connection, and closes it after.
+                    case "portMap":
+                        var want = v as Dictionary<string, object>;
+                        if (want == null) throw new ArgumentException();
+                        result = await ports.Map(want["ip"] as string, Convert.ToInt32(want["port"])); break;
+                    case "portUnmap": await ports.Unmap(Convert.ToInt32(v)); break;
                     case "openLink":
                         // Only plain web links from the chat, opened in the default browser.
                         if (!(v is string link) || link.Length > 2048 || !Uri.TryCreate(link, UriKind.Absolute, out var target)

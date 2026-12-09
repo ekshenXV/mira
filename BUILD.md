@@ -35,6 +35,7 @@ node tests/desktop.mjs compact
 node tests/rooms.mjs
 node tests/rejoin.mjs
 node tests/relay.mjs
+node tests/portmap.mjs
 node tests/chat.mjs
 node tests/settings.mjs <версия>
 node tests/update.mjs <прежняя версия> <новая версия>

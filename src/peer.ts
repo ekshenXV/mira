@@ -3,6 +3,7 @@ import type { Settings } from './storage'
 import { sessionId } from './storage'
 import type { AudioState, MediaSignal, Profile } from './protocol'
 import type { Leg } from './relay'
+import { closePort, openPort } from './portmap'
 export type Metrics = {
   route: string
   transport: string
@@ -44,6 +45,7 @@ export class Peer {
   private id = ''
   private backlog = new Map<string, RTCIceCandidateInit[]>()
   private candidates: RTCIceCandidateInit[] = []
+  private ports = new Set<number>() // opened on the home router for this connection
   private flush?: ReturnType<typeof setTimeout>
   private retry?: ReturnType<typeof setTimeout>
   private last = { bytes: 0, time: 0, loss: 0, received: 0 }
@@ -88,15 +90,9 @@ export class Peer {
       })
     }
     this.pc.onicecandidate = (e) => {
-      if (!e.candidate || this.candidates.length >= 48) return
-      this.candidates.push(e.candidate.toJSON())
-      if (!this.flush)
-        this.flush = setTimeout(() => {
-          this.flush = undefined
-          const list = this.candidates.splice(0)
-          if (this.id && !this.closed)
-            void this.send({ type: 'ice', id: this.id, list }).catch(() => {})
-        }, 110)
+      if (!e.candidate) return
+      this.share(e.candidate.toJSON())
+      void this.openPort(e.candidate)
     }
     this.pc.onicecandidateerror = (e) => {
       if (!this.closed && this.pc.connectionState !== 'connected') {
@@ -121,6 +117,27 @@ export class Peer {
         if (e.channel.label === 'control' && !this.dc) this.channel(e.channel)
         else e.channel.close()
       }
+  }
+  private share(c: RTCIceCandidateInit) {
+    if (this.candidates.length >= 48) return
+    this.candidates.push(c)
+    if (!this.flush)
+      this.flush = setTimeout(() => {
+        this.flush = undefined
+        const list = this.candidates.splice(0)
+        if (this.id && !this.closed)
+          void this.send({ type: 'ice', id: this.id, list }).catch(() => {})
+      }, 110)
+  }
+  // Asks the home router to open this socket, and offers its public address as one more way in.
+  private async openPort(c: RTCIceCandidate) {
+    if (this.ports.has(c.port!)) return
+    const session = this.id
+    const extra = await openPort(c)
+    if (!extra) return
+    this.ports.add(c.port!)
+    if (this.closed) return closePort(c.port!)
+    if (this.id === session) this.share(extra)
   }
   private attachAnswerTrack(track: MediaStreamTrack, stream: MediaStream) {
     const sender = this.pc.addTrack(track, stream)
@@ -363,6 +380,8 @@ export class Peer {
     clearTimeout(this.flush)
     this.dc?.close()
     this.pc.close()
+    for (const port of this.ports) closePort(port)
+    this.ports.clear()
     this.audio.pause()
     this.audio.srcObject = null
   }
