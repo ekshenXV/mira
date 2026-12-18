@@ -43,6 +43,7 @@ export async function nativeClient(runs, signal = '', options = {}) {
     '--mute-audio',
     // Windows behind other apps would count as occluded and stop painting; keep them live.
     '--disable-features=CalculateNativeWinOcclusion',
+    ...(options.flags ?? []),
   ]
   const child = spawn(exe, [], {
     cwd: dirname(exe),

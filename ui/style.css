@@ -4147,3 +4147,250 @@ body:has(.scrim:not([hidden])) :is(.core-orbit, .orbit-links path, .mesh-flow pa
     transform: scale(0.6);
   }
 }
+/* Screen sharing: the shown screen takes the stage, the people sit in one row under it. */
+.share-view {
+  position: absolute;
+  inset: 0 24px 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fade-in 0.25s ease both;
+}
+.share-view[hidden] {
+  display: none;
+}
+.share-frame {
+  --aspect: 16 / 9;
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  aspect-ratio: var(--aspect);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: #07080b;
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.share-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.share-frame:fullscreen {
+  border-radius: 0;
+  box-shadow: none;
+  background: #000;
+}
+.share-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgb(10 11 15 / 72%);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.share-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 8px var(--live);
+}
+.share-chip.share-quality {
+  left: auto;
+  right: 12px;
+  color: var(--text-2);
+  font-weight: 550;
+}
+/* Sound and full screen appear while the pointer is over the picture. */
+.share-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.share-frame:hover .share-tools,
+.share-tools:focus-within {
+  opacity: 1;
+}
+.share-tools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(10 11 15 / 72%);
+  color: var(--text);
+}
+.share-tools button:hover {
+  background: rgb(30 33 44 / 90%);
+}
+.share-tools button[hidden] {
+  display: none;
+}
+.share-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#shareSoundToggle .mute-x,
+#shareSoundToggle[aria-pressed='false'] .wave {
+  display: none;
+}
+#shareSoundToggle[aria-pressed='false'] .mute-x {
+  display: inline;
+}
+#call[data-share] .orbit-earth,
+#call[data-share] .orbit-links {
+  visibility: hidden;
+}
+#call[data-share] #members {
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+#call[data-share] .member {
+  --node: 40px;
+  position: relative;
+  top: auto;
+  left: auto;
+  translate: none;
+  width: auto;
+  height: 56px;
+  flex-direction: row;
+  gap: 10px;
+  padding: 0 16px 0 8px;
+  border-radius: var(--radius);
+  background: rgb(10 11 15 / 62%);
+  transition: none;
+  animation: fade-in 0.25s ease both;
+}
+#call[data-share] .member .identity {
+  padding: 0;
+  max-width: 180px;
+  text-align: left;
+  background: none;
+}
+#call[data-share] .member .member-ping {
+  justify-content: flex-start;
+}
+#call[data-share] .member:not([data-showing]) .identity small,
+#call[data-share] .member[data-showing] .member-ping {
+  display: none;
+}
+#call[data-share] .member[data-showing] .identity small {
+  display: block;
+  color: var(--accent-hi);
+}
+#call[data-share] .member > .member-audio {
+  top: 30px;
+  left: 30px;
+  right: auto;
+  scale: 0.75;
+}
+#call[data-share] .member-menu {
+  top: -6px;
+  left: auto;
+  right: -6px;
+}
+#call[data-share] .member-options {
+  top: auto;
+  bottom: calc(100% + 14px);
+  left: auto;
+  right: 0;
+}
+/* While you show your screen the button glows like the open chat. */
+.share-split:has([aria-pressed='true']) {
+  background: var(--accent);
+  border-color: rgb(179 184 228 / 60%);
+  box-shadow: 0 0 16px rgb(143 150 207 / 35%);
+}
+.share-split [aria-pressed='true'] {
+  color: var(--accent-ink);
+}
+.share-split button:disabled {
+  opacity: 0.45;
+}
+#dockShare {
+  width: 44px;
+  justify-content: center;
+}
+/* The choices: quality, smoothness and the computer's own sound. */
+.share-menu {
+  width: 400px;
+  padding: 14px 16px 16px;
+}
+.share-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.share-seg {
+  display: grid;
+  grid-template-columns: 136px 58px 58px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 6%);
+}
+.dock-menu .share-seg button {
+  justify-content: center;
+  width: auto;
+  padding: 6px 4px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.dock-menu .share-seg button[aria-checked='true'] {
+  color: var(--text);
+  background: var(--surface-4);
+}
+.share-menu .share-sound {
+  min-height: 40px;
+  padding: 2px 0;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.dock-menu .share-go {
+  justify-content: center;
+  height: 40px;
+  margin-top: 10px;
+  padding: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+.dock-menu .share-go:hover {
+  background: var(--accent-hi);
+  color: var(--accent-ink);
+}
+.dock-menu .share-go:disabled {
+  opacity: 0.5;
+}

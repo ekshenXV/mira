@@ -300,6 +300,8 @@ namespace MeshTalk
                 core.SetVirtualHostNameToFolderMapping("meshtalk.invalid", Path.Combine(assetDirectory, "web"), CoreWebView2HostResourceAccessKind.DenyCors);
                 core.NavigationStarting += (_, e) => { if (e.Uri != AppOrigin + "/index.html") e.Cancel = true; };
                 core.NewWindowRequested += (_, e) => e.Handled = true;
+                // A shared screen opened full screen covers the whole monitor, then the window comes back as it was.
+                core.ContainsFullScreenElementChanged += (_, __) => FullScreen(core.ContainsFullScreenElement);
                 core.DownloadStarting += (_, e) => e.Cancel = true;
                 core.PermissionRequested += (_, e) =>
                 {
@@ -383,6 +385,28 @@ namespace MeshTalk
                 return;
             }
             base.WndProc(ref m);
+        }
+        bool full;
+        FormWindowState beforeFull;
+        Rectangle boundsBeforeFull;
+        void FullScreen(bool on)
+        {
+            if (on == full) return;
+            full = on;
+            if (on)
+            {
+                beforeFull = WindowState;
+                boundsBeforeFull = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                FormBorderStyle = FormBorderStyle.None;
+                WindowState = FormWindowState.Normal;
+                Bounds = Screen.FromControl(this).Bounds;
+            }
+            else
+            {
+                FormBorderStyle = FormBorderStyle.Sizable;
+                Bounds = boundsBeforeFull;
+                WindowState = beforeFull;
+            }
         }
         object WindowCommand(string action)
         {

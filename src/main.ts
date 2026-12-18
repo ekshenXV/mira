@@ -20,6 +20,7 @@ import { HISTORY, byTime, loadHistory, saveHistory } from './chat-history'
 import { RoomDirectory } from './directory'
 import { Earth } from './earth'
 import { ownZone } from './earth-zone'
+import { Screen, type ShareOptions } from './screen'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const renameField = $<HTMLInputElement>('renameName')
@@ -604,6 +605,9 @@ function reset(reason = '', switching = false) {
   void directory.activeRoom().catch(reportError)
   void directory.publish().catch(reportError)
   room = undefined
+  screenShare?.close()
+  screenShare = undefined
+  openShareMenu(false)
   clearCopyFeedback()
   finishRename(false)
   show('roomCode', false)
@@ -708,6 +712,8 @@ async function enter(create: boolean, existing?: SavedRoom, raw = '') {
     await save(prefs)
     const r = new Room(inv, sk, { ...prefs })
     room = attempted = r
+    screenShare?.close()
+    screenShare = new Screen({ get self() { return r.self.id }, peers: r.peers }, () => room === r && render())
     r.setAudio(localAudio)
     r.onupdate = render
     r.onchat = (line) => {
@@ -1179,9 +1185,12 @@ function render() {
     const detail = row.querySelector('small')!
     // Your own name needs no caption; the text stays for assistive technology only.
     if (detail.classList.contains('sr-only') !== own) detail.classList.toggle('sr-only', own)
-    const description = parts.join(' · ')
+    const showing = screenShare?.root === m.id
+    if (row.hasAttribute('data-showing') !== showing) row.toggleAttribute('data-showing', showing)
+    const description = showing ? 'Показывает экран' : parts.join(' · ')
     if (detail.textContent !== description) detail.textContent = description
   }
+  paintShare()
   layoutOrbit()
   updateLevels()
   show('roomCode', r.admitted && !!r.inv.code)
@@ -1434,7 +1443,8 @@ function layoutOrbit() {
       ends.delete(id)
     }
   updatePings()
-  if (n > 1) earth.start()
+  // While a screen is shown the planet is out of sight: it stops drawing.
+  if (n > 1 && !$('call').hasAttribute('data-share')) earth.start()
   else earth.stop()
 }
 // Call bar: how long you have been in the room, who is here and the room's average ping.
@@ -1489,6 +1499,81 @@ function updateSession() {
 function pingGrade(ms: number | undefined) {
   return ms === undefined ? 'wait' : ms < 40 ? 'ideal' : ms < 80 ? 'good' : ms < 150 ? 'fair' : ms < 250 ? 'slow' : 'poor'
 }
+// Screen sharing: the button in the call bar starts or stops it, its chevron holds the choices.
+let screenShare: Screen | undefined
+const shareKey = 'mira.share'
+function shareOptions(): ShareOptions {
+  let o: Partial<ShareOptions> = {}
+  try {
+    o = JSON.parse(localStorage.getItem(shareKey) || '{}')
+  } catch {}
+  return {
+    size: o.size === '1080' || o.size === '720' ? o.size : 'native',
+    rate: o.rate === '60' || o.rate === '30' ? o.rate : 'native',
+    sound: o.sound !== false,
+  }
+}
+function paintShareMenu() {
+  const o = shareOptions()
+  for (const seg of $('shareMenu').querySelectorAll<HTMLElement>('.share-seg'))
+    for (const b of seg.querySelectorAll('button'))
+      b.setAttribute('aria-checked', String(b.dataset.value === o[seg.dataset.key as 'size' | 'rate']))
+  input('shareSound').checked = o.sound
+}
+function openShareMenu(open: boolean) {
+  if (open) {
+    closeDeviceMenu()
+    paintShareMenu()
+  }
+  $('shareMore').setAttribute('aria-expanded', String(open))
+  show('shareMenu', open)
+}
+async function toggleShare() {
+  const s = screenShare
+  if (!s) return
+  if (s.sharing) return s.stop()
+  try {
+    await s.start(shareOptions())
+  } catch (e) {
+    // Closing the window picker is not an error.
+    if (e instanceof DOMException && e.name === 'NotAllowedError') return
+    throw new Error('Не удалось показать экран')
+  }
+}
+function paintShare() {
+  const s = screenShare
+  const on = !!s?.root
+  const call = $('call')
+  if (call.hasAttribute('data-share') !== on) call.toggleAttribute('data-share', on)
+  show('shareView', on)
+  const frame = $('shareFrame')
+  if (s && s.video.parentElement !== frame) frame.prepend(s.video)
+  const mine = !!s?.sharing
+  const button = $<HTMLButtonElement>('dockShare')
+  button.setAttribute('aria-pressed', String(mine))
+  button.setAttribute('aria-label', mine ? 'Остановить показ экрана' : 'Показать экран')
+  const who = s?.busy ? nameOf(s.root, room?.roster.find((m) => m.id === s.root)?.name || 'Участник') : ''
+  button.disabled = !!who
+  button.title = who ? who + ' показывает экран' : ''
+  label('shareGoText', mine ? 'Остановить показ' : 'Показать экран')
+  $<HTMLButtonElement>('shareGo').disabled = !!who
+  if (!s || !on) return
+  // For tests: how far the picture travelled to reach here, and to how many it is passed on.
+  $('shareView').dataset.hops = String(s.hops)
+  $('shareView').dataset.fanout = String(s.fanout)
+  $('shareView').dataset.codec = s.cfg?.codec ?? ''
+  $('shareView').dataset.rate = String(s.rate)
+  $('shareView').dataset.heard = String(s.heard)
+  label('shareWhoText', mine ? 'Ваш экран' : who + ' показывает экран')
+  const cfg = s.cfg
+  label('shareQuality', cfg ? `${cfg.w}×${cfg.h} · ${s.fps} к/с` : 'Подключение…')
+  if (cfg) frame.style.setProperty('--aspect', cfg.w + ' / ' + cfg.h)
+  show('shareSoundToggle', !mine)
+  $('shareSoundToggle').setAttribute('aria-pressed', String(!s.video.muted))
+  const sink = s.video as HTMLVideoElement & { sinkId?: string; setSinkId?: (id: string) => Promise<void> }
+  const output = room?.prefs.output ?? prefs.output
+  if (!mine && sink.setSinkId && sink.sinkId !== output) void sink.setSinkId(output).catch(() => {})
+}
 // Device picker in the call bar: the same lists as in settings, saved the same way.
 let menuFor: 'input' | 'output' | undefined
 function closeDeviceMenu() {
@@ -1500,6 +1585,7 @@ function closeDeviceMenu() {
 async function openDeviceMenu(kind: 'input' | 'output') {
   if (menuFor === kind) return closeDeviceMenu()
   closeDeviceMenu()
+  openShareMenu(false)
   menuFor = kind
   const trigger = $(kind === 'input' ? 'micMore' : 'outMore')
   trigger.setAttribute('aria-expanded', 'true')
@@ -2199,9 +2285,11 @@ async function init() {
   })
   document.addEventListener('pointerdown', (e) => {
     if (menuFor && !(e.target as Element).closest('#deviceMenu, .split-more')) closeDeviceMenu()
+    if (!$('shareMenu').hidden && !(e.target as Element).closest('#shareMenu, #shareMore')) openShareMenu(false)
   })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menuFor) closeDeviceMenu()
+    if (e.key === 'Escape') openShareMenu(false)
   })
   window.addEventListener('keydown', (e) => {
     if (!e.ctrlKey || !e.shiftKey || e.altKey || e.repeat) return
@@ -2244,6 +2332,34 @@ async function init() {
   // Enter sends, Shift+Enter starts a new line, and Enter on an empty field or Escape closes it.
   // The field grows with its text.
   action('dockChat', () => openChat(!chatOpen))
+  action('dockShare', () => {
+    openShareMenu(false)
+    return toggleShare()
+  })
+  action('shareMore', () => openShareMenu($('shareMenu').hidden))
+  action('shareGo', () => {
+    openShareMenu(false)
+    return toggleShare()
+  })
+  $('shareMenu').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('.share-seg button')
+    const key = b?.parentElement?.dataset.key
+    if (!b || !key) return
+    localStorage.setItem(shareKey, JSON.stringify({ ...shareOptions(), [key]: b.dataset.value }))
+    paintShareMenu()
+  })
+  input('shareSound').addEventListener('change', () => {
+    localStorage.setItem(shareKey, JSON.stringify({ ...shareOptions(), sound: input('shareSound').checked }))
+  })
+  action('shareSoundToggle', () => {
+    if (!screenShare) return
+    screenShare.video.muted = !screenShare.video.muted
+    paintShare()
+  })
+  const fullScreen = () =>
+    document.fullscreenElement ? document.exitFullscreen() : $('shareFrame').requestFullscreen()
+  action('shareFull', fullScreen)
+  $('shareFrame').addEventListener('dblclick', () => void fullScreen().catch(() => {}))
   $('chatForm').addEventListener('submit', (e) => {
     e.preventDefault()
     const text = input('chatInput').value.trim()

@@ -27,6 +27,8 @@ const empty = (): Metrics => ({
 export class Peer {
   readonly pc: RTCPeerConnection
   dc?: RTCDataChannel
+  /** Screen sharing (screen.ts): frames and their small talk, on the same connection as the call. */
+  readonly screen: RTCDataChannel
   audio = new Audio()
   metrics = empty()
   volume = 1
@@ -111,6 +113,8 @@ export class Peer {
       if (state === 'failed' || state === 'disconnected') this.schedule()
       this.changed()
     }
+    // Both ends open it by number, so it needs no new offer and older versions simply never answer.
+    this.screen = this.pc.createDataChannel('screen', { negotiated: true, id: 1000 })
     if (lead) this.channel(this.pc.createDataChannel('control', { ordered: true }))
     else
       this.pc.ondatachannel = (e) => {

@@ -33,6 +33,10 @@
       <symbol id="icon-chat" viewBox="0 0 24 24">
         <path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7.5A2.5 2.5 0 0 1 18 17h-6.5L7 20.5V17H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5Z"/>
       </symbol>
+      <symbol id="icon-screen" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="12" rx="2"/>
+        <path d="M8 20h8m-4-4v4"/>
+      </symbol>
       <symbol id="icon-check" viewBox="0 0 24 24">
         <path d="m5 12 4.5 4.5L19 7"/>
       </symbol>
@@ -211,6 +215,16 @@
         <div class="stage" id="stage">
           <canvas class="orbit-earth" id="earth" aria-hidden="true"></canvas>
           <svg class="orbit-links" id="orbitLinks" aria-hidden="true"></svg>
+          <div class="share-view" id="shareView" hidden>
+            <div class="share-frame" id="shareFrame">
+              <span class="share-chip" id="shareWho"><i></i><span id="shareWhoText"></span></span>
+              <span class="share-chip share-quality" id="shareQuality"></span>
+              <div class="share-tools">
+                <button type="button" id="shareSoundToggle" aria-label="Звук трансляции" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="mute-x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+                <button type="button" id="shareFull" aria-label="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              </div>
+            </div>
+          </div>
           <div id="members"></div>
         </div>
         <div class="chat" id="chat">
@@ -237,6 +251,14 @@
                 <span class="chat-badge" id="chatBadge" hidden></span>
               </button>
             </div>
+            <div class="dock-split share-split" id="shareSplit">
+              <button type="button" class="split-main" id="dockShare" aria-label="Показать экран" aria-pressed="false">
+                <svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-screen"/></svg>
+              </button>
+              <button type="button" class="split-more" id="shareMore" aria-label="Настройки показа экрана" aria-haspopup="dialog" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+              </button>
+            </div>
             <div class="dock-split" id="micSplit">
               <button type="button" class="split-main audio-button" id="dockMute" data-audio="muted" aria-label="Микрофон" aria-pressed="false">
                 <svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-mic"/><use class="audio-off" href="#icon-audio-off"/></svg>
@@ -260,6 +282,12 @@
               <span>Завершить</span>
             </button>
             <div class="dock-menu" id="deviceMenu" role="menu" hidden></div>
+            <div class="dock-menu share-menu" id="shareMenu" role="dialog" aria-label="Показ экрана" hidden>
+              <div class="share-option"><span>Качество</span><div class="share-seg" role="radiogroup" aria-label="Качество" data-key="size"><button type="button" role="radio" data-value="native">Как на мониторе</button><button type="button" role="radio" data-value="1080">1080p</button><button type="button" role="radio" data-value="720">720p</button></div></div>
+              <div class="share-option"><span>Плавность</span><div class="share-seg" role="radiogroup" aria-label="Плавность" data-key="rate"><button type="button" role="radio" data-value="native">Как на мониторе</button><button type="button" role="radio" data-value="60">60</button><button type="button" role="radio" data-value="30">30</button></div></div>
+              <label class="check share-sound"><span>Звук компьютера</span><input type="checkbox" role="switch" id="shareSound" /></label>
+              <button type="button" class="share-go" id="shareGo"><svg class="audio-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-screen"/></svg><span id="shareGoText">Показать экран</span></button>
+            </div>
           </div>
           <div class="dock-info end" id="pingInfo">
             <span class="ping-dot" aria-hidden="true"></span>
